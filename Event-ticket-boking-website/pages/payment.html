@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Payment — TicketVerse</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <nav class="navbar">
+    <a href="index.html" class="nav-logo">Ticket<span>Verse</span></a>
+    <ul class="nav-links">
+      <li><a href="/index.html">Home</a></li>
+      <li><a href="/pages/events.html">Events</a></li>
+      <li><a href="/pages/event-detail.html">Event Detail</a></li>
+      <li><a href="/pages/about.html">About</a></li>
+      <li><a href="/pages/contact.html">Contact</a></li>
+      <li><a href="/pages/payment.html" class="active">Payment</a></li>
+      <li><a href="/pages/dashboard.html">Dashboard</a></li>
+    </ul>
+    <div class="nav-actions">
+      <button class="btn-theme" id="themeToggle">☀️</button>
+      <a href="/pages/login.html" class="btn-nav btn-outline">Login</a>
+      <a href="/pages/signup.html" class="btn-nav btn-fill">Sign Up</a>
+    </div>
+  </nav>
+
+  <div class="page-wrapper">
+    <section class="section">
+      <div class="section-header">
+        <span class="section-label">Secure Checkout</span>
+        <h2 class="section-title">Complete Your Payment</h2>
+        <p class="section-sub">Your transaction is encrypted and 100% secure</p>
+      </div>
+      <div class="payment-layout">
+        <div class="payment-form-box">
+          <div class="pay-step-label">Step 1 — Personal Details</div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">First Name</label><input class="form-input" type="text" id="payFirst" placeholder="John" /></div>
+            <div class="form-group"><label class="form-label">Last Name</label><input class="form-input" type="text" id="payLast" placeholder="Doe" /></div>
+          </div>
+          <div class="form-group"><label class="form-label">Email Address</label><input class="form-input" type="email" id="payEmail" placeholder="john@email.com" /></div>
+          <div class="form-group"><label class="form-label">Phone Number</label><input class="form-input" type="tel" id="payPhone" placeholder="+1 (555) 000-0000" /></div>
+
+          <div class="pay-step-label pay-step-label-top">Step 2 — Ticket Selection</div>
+          <div class="ticket-select-row">
+            <div class="ticket-type-card" id="card-gen" onclick="selectTicket('gen')">
+              <div class="ttype-name">General Admission</div>
+              <div class="ttype-price">$89</div>
+              <div class="ttype-desc">Standing area, full access to all stages</div>
+              <div class="qty-control"><button class="qty-btn" onclick="event.stopPropagation();changeQty('gen',-1)">−</button><span class="qty-val" id="gen">1</span><button class="qty-btn" onclick="event.stopPropagation();changeQty('gen',1)">+</button></div>
+            </div>
+            <div class="ticket-type-card selected-ticket" id="card-vip" onclick="selectTicket('vip')">
+              <div class="ttype-name">VIP Access</div>
+              <div class="ttype-price">$199</div>
+              <div class="ttype-desc">Front row, lounge access, free drinks</div>
+              <div class="qty-control"><button class="qty-btn" onclick="event.stopPropagation();changeQty('vip',-1)">−</button><span class="qty-val" id="vip">1</span><button class="qty-btn" onclick="event.stopPropagation();changeQty('vip',1)">+</button></div>
+            </div>
+            <div class="ticket-type-card" id="card-back" onclick="selectTicket('back')">
+              <div class="ttype-name">Backstage Pass</div>
+              <div class="ttype-price">$399</div>
+              <div class="ttype-desc">Meet &amp; greet, exclusive backstage tour</div>
+              <div class="qty-control"><button class="qty-btn" onclick="event.stopPropagation();changeQty('back',-1)">−</button><span class="qty-val" id="back">0</span><button class="qty-btn" onclick="event.stopPropagation();changeQty('back',1)">+</button></div>
+            </div>
+          </div>
+
+          <div class="pay-step-label pay-step-label-top">Step 3 — Payment Method</div>
+          <div class="pay-methods">
+            <div class="pay-method active-method" id="pm-card" onclick="selectMethod('card')">💳 Credit / Debit Card</div>
+            <div class="pay-method" id="pm-paypal" onclick="selectMethod('paypal')">📱 PayPal</div>
+            <div class="pay-method" id="pm-apple" onclick="selectMethod('apple')">🍎 Apple Pay</div>
+            <div class="pay-method" id="pm-crypto" onclick="selectMethod('crypto')">₿ Crypto</div>
+          </div>
+
+          <div id="cardFields">
+            <div class="form-group"><label class="form-label">Card Number</label><input class="form-input" type="text" placeholder="1234 5678 9012 3456" maxlength="19" id="cardNum" /></div>
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">Expiry Date</label><input class="form-input" type="text" id="cardExpiry" placeholder="MM / YY" maxlength="7" /></div>
+              <div class="form-group"><label class="form-label">CVV</label><input class="form-input" type="text" id="cardCvv" placeholder="•••" maxlength="3" /></div>
+            </div>
+            <div class="form-group"><label class="form-label">Name on Card</label><input class="form-input" type="text" id="cardName" placeholder="John Doe" /></div>
+          </div>
+          <div id="altPayField"></div>
+
+          <div class="pay-save-check">
+            <input type="checkbox" id="savePay" />
+            <label for="savePay">Save payment info for future bookings</label>
+          </div>
+          <button class="btn-auth" id="payNowBtn" onclick="processPayment()">🔒 &nbsp; Pay Now &amp; Confirm Booking</button>
+          <div class="pay-trust-row">
+            <span>🔐 256-bit SSL</span><span>✅ PCI Compliant</span><span>💯 Secure Checkout</span><span>🔄 Free Cancellation</span>
+          </div>
+        </div>
+
+        <div class="order-summary">
+          <div class="summary-title">Order Summary</div>
+          <div class="summary-event-card">
+            <img src="/sources/image1.jpg" alt="Event" />
+            <div class="summary-event-info">
+              <div class="summary-event-name">Summer Beats Music Festival</div>
+              <div class="summary-event-meta">📅 June 15, 2025</div>
+              <div class="summary-event-meta">📍 Madison Square Garden, NY</div>
+            </div>
+          </div>
+          <div id="summaryLines"></div>
+          <div class="summary-divider"></div>
+          <div class="summary-total"><span>Total</span><span id="summaryTotal">$323.20</span></div>
+          <div class="promo-row">
+            <input class="form-input" type="text" placeholder="Promo code" id="promoInput" />
+            <button class="btn-book" onclick="applyPromo()">Apply</button>
+          </div>
+          <div class="summary-info-box">
+            <div>🎟️ Tickets delivered instantly to your email</div>
+            <div>📲 Mobile tickets accepted at venue gate</div>
+            <div>🔄 Free cancellation up to 48 hrs before event</div>
+            <div>🎁 10% off your next booking after purchase</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-grid">
+      <div class="footer-brand"><div class="nav-logo">Ticket<span>Verse</span></div><p>The world's most trusted event booking platform.</p></div>
+      <div class="footer-col"><h4>Explore</h4><a href="/pages/events.html">All Events</a><a href="/pages/events.html">Concerts</a><a href="/pages/events.html">Sports</a></div>
+      <div class="footer-col"><h4>Company</h4><a href="/pages/about.html">About Us</a><a href="/pages/contact.html">Contact</a><a href="#">Careers</a></div>
+      <div class="footer-col"><h4>Support</h4><a href="#">Help Center</a><a href="#">Refund Policy</a><a href="#">Privacy Policy</a></div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 TicketVerse. All rights reserved.</p>
+      <div class="footer-socials"><a href="#" class="social-icon">🐦</a><a href="#" class="social-icon">📘</a><a href="#" class="social-icon">📸</a><a href="#" class="social-icon">▶️</a></div>
+    </div>
+  </footer>
+
+  <script src="/js/main.js"></script>
+  <script>
+    const prices = { gen: 89, vip: 199, back: 399 };
+    const qtys = { gen: 1, vip: 1, back: 0 };
+    let activeMethod = 'card';
+    let promoApplied = false;
+
+    function changeQty(type, delta) {
+      qtys[type] = Math.max(0, qtys[type] + delta);
+      document.getElementById(type).textContent = qtys[type];
+      updateSummary();
+    }
+
+    function selectTicket(type) {
+      document.querySelectorAll('.ticket-type-card').forEach(c => c.classList.remove('selected-ticket'));
+      document.getElementById('card-' + type).classList.add('selected-ticket');
+      updateSummary();
+    }
+
+    function selectMethod(method) {
+      activeMethod = method;
+      document.querySelectorAll('.pay-method').forEach(m => m.classList.remove('active-method'));
+      document.getElementById('pm-' + method).classList.add('active-method');
+      const cardFields = document.getElementById('cardFields');
+      const altField = document.getElementById('altPayField');
+      if (method === 'card') {
+        cardFields.style.display = 'block';
+        altField.innerHTML = '';
+      } else {
+        cardFields.style.display = 'none';
+        const labels = { paypal: '📱 Enter your PayPal email', apple: '🍎 Authenticate with Apple Pay on your device', crypto: '₿ Enter your crypto wallet address' };
+        const placeholders = { paypal: 'paypal@email.com', apple: 'Touch ID / Face ID required', crypto: '0x1234...abcd' };
+        altField.innerHTML = '<div class="form-group"><label class="form-label">' + labels[method] + '</label><input class="form-input" placeholder="' + placeholders[method] + '" /></div>';
+      }
+    }
+
+    function updateSummary() {
+      const names = { gen: 'General Admission', vip: 'VIP Access', back: 'Backstage Pass' };
+      let html = '';
+      let sub = 0;
+      Object.keys(qtys).forEach(k => {
+        if (qtys[k] > 0) {
+          const line = prices[k] * qtys[k];
+          sub += line;
+          html += '<div class="summary-line"><span>' + names[k] + ' × ' + qtys[k] + '</span><span>$' + line.toFixed(2) + '</span></div>';
+        }
+      });
+      const fee = 12;
+      const tax = parseFloat((sub * 0.08).toFixed(2));
+      let total = sub + fee + tax;
+      html += '<div class="summary-line"><span>Booking Fee</span><span>$' + fee.toFixed(2) + '</span></div>';
+      html += '<div class="summary-line"><span>Tax (8%)</span><span>$' + tax.toFixed(2) + '</span></div>';
+      if (promoApplied) {
+        const disc = parseFloat((total * 0.10).toFixed(2));
+        total -= disc;
+        html += '<div class="summary-line"><span>Promo Discount (10%)</span><span>-$' + disc.toFixed(2) + '</span></div>';
+      }
+      document.getElementById('summaryLines').innerHTML = html;
+      document.getElementById('summaryTotal').textContent = '$' + total.toFixed(2);
+    }
+
+    function applyPromo() {
+      const code = document.getElementById('promoInput').value.toUpperCase().trim();
+      if (promoApplied) { showToast('Promo already applied!', 'error'); return; }
+      if (code === 'SAVE10') {
+        promoApplied = true;
+        updateSummary();
+        showToast('Promo applied! 10% discount added.', 'success');
+      } else {
+        showToast('Invalid promo code.', 'error');
+      }
+    }
+
+    function processPayment() {
+      const first = document.getElementById('payFirst').value.trim();
+      const last = document.getElementById('payLast').value.trim();
+      const email = document.getElementById('payEmail').value.trim();
+      if (!first || !last || !email) { showToast('Please fill in all personal details.', 'error'); return; }
+      if (activeMethod === 'card') {
+        const num = document.getElementById('cardNum').value.replace(/\s/g,'');
+        const expiry = document.getElementById('cardExpiry').value.trim();
+        const cvv = document.getElementById('cardCvv').value.trim();
+        const name = document.getElementById('cardName').value.trim();
+        if (num.length < 16) { showToast('Please enter a valid 16-digit card number.', 'error'); return; }
+        if (!expiry) { showToast('Please enter card expiry date.', 'error'); return; }
+        if (cvv.length < 3) { showToast('Please enter a valid CVV.', 'error'); return; }
+        if (!name) { showToast('Please enter name on card.', 'error'); return; }
+      }
+      let hasTickets = Object.values(qtys).some(q => q > 0);
+      if (!hasTickets) { showToast('Please select at least 1 ticket.', 'error'); return; }
+
+      const savedTickets = JSON.parse(localStorage.getItem('tv_tickets') || '[]');
+      const names = { gen: 'General Admission', vip: 'VIP Access', back: 'Backstage Pass' };
+      Object.keys(qtys).forEach(k => {
+        if (qtys[k] > 0) {
+          savedTickets.push({ id: Date.now() + Math.random(), name: 'Summer Beats Music Festival', type: names[k], qty: qtys[k], price: prices[k], date: 'June 15, 2025', venue: 'Madison Square Garden, NY', status: 'confirmed' });
+        }
+      });
+      localStorage.setItem('tv_tickets', JSON.stringify(savedTickets));
+
+      const cartItems = JSON.parse(localStorage.getItem('tv_cart') || '[]');
+      Object.keys(qtys).forEach(k => {
+        if (qtys[k] > 0) {
+          cartItems.push({ id: Date.now() + Math.random(), event: 'Summer Beats Music Festival', type: names[k], qty: qtys[k], price: prices[k] });
+        }
+      });
+      localStorage.setItem('tv_cart', JSON.stringify(cartItems));
+
+      showToast('Processing payment...', 'success');
+      setTimeout(() => {
+        showToast('🎉 Payment Successful! Tickets sent to ' + email, 'success');
+        const activity = JSON.parse(localStorage.getItem('tv_activity') || '[]');
+        activity.unshift({ icon: '🎟️', type: 'blue', text: 'Tickets purchased: Summer Beats Festival', time: 'Just now' });
+        localStorage.setItem('tv_activity', JSON.stringify(activity));
+      }, 2000);
+    }
+
+    document.getElementById('cardNum').addEventListener('input', function() {
+      this.value = this.value.replace(/\D/g,'').replace(/(.{4})/g,'$1 ').trim().slice(0,19);
+    });
+    document.getElementById('cardExpiry') && document.getElementById('cardExpiry').addEventListener('input', function() {
+      this.value = this.value.replace(/\D/g,'').replace(/^(\d{2})(\d)/, '$1 / $2').slice(0,7);
+    });
+
+    updateSummary();
+  </script>
+</body>
+</html>

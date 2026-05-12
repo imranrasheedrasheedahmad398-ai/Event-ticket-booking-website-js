@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard — TicketVerse</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <nav class="navbar">
+    <a href="/index.html" class="nav-logo">Ticket<span>Verse</span></a>
+    <ul class="nav-links">
+      <li><a href="/index.html">Home</a></li>
+      <li><a href="/pages/events.html">Events</a></li>
+      <li><a href="/pages/event-detail.html">Event Detail</a></li>
+      <li><a href="/pages/about.html">About</a></li>
+      <li><a href="/pages/contact.html">Contact</a></li>
+      <li><a href="/pages/payment.html">Payment</a></li>
+      <li><a href="/pages/dashboard.html" class="active">Dashboard</a></li>
+    </ul>
+    <div class="nav-actions">
+      <button class="btn-theme" id="themeToggle">☀️</button>
+      <a href="/pages/login.html" class="btn-nav btn-outline">Logout</a>
+    </div>
+  </nav>
+
+  <div class="page-wrapper">
+    <div class="dashboard-layout">
+      <aside class="sidebar">
+        <div class="sidebar-user">
+          <div class="user-avatar" id="sidebarAvatar">HI</div>
+          <div><div class="user-name" id="sidebarName">Hina Imran</div><div class="user-email" id="sidebarEmail">hina@gmail.com</div></div>
+        </div>
+        <div class="sidebar-nav-label">Stock Management</div>
+        <button class="sidebar-link active" onclick="showSection('stock')"><span class="sidebar-icon">📦</span> View All Stock</button>
+        <button class="sidebar-link" onclick="showSection('insert')"><span class="sidebar-icon">➕</span> Insert New Stock</button>
+        <button class="sidebar-link" onclick="showSection('update')"><span class="sidebar-icon">✏️</span> Update Stock</button>
+        <button class="sidebar-link" onclick="showSection('delete')"><span class="sidebar-icon">🗑️</span> Delete Stock</button>
+        <button class="sidebar-link" onclick="showSection('reports')"><span class="sidebar-icon">📊</span> Stock Reports</button>
+        <button class="sidebar-link" onclick="showSection('analytics')"><span class="sidebar-icon">📈</span> Analytics</button>
+        <div class="sidebar-nav-label sidebar-nav-label-mt">Event Management</div>
+        <button class="sidebar-link" onclick="showSection('tickets')"><span class="sidebar-icon">🎟️</span> My Tickets</button>
+        <a href="/pages/events.html" class="sidebar-link"><span class="sidebar-icon">🔍</span> Browse Events</a>
+        <button class="sidebar-link" onclick="showSection('wishlist')"><span class="sidebar-icon">❤️</span> Wishlist</button>
+        <button class="sidebar-link" onclick="showSection('calendar')"><span class="sidebar-icon">📅</span> Calendar</button>
+        <a href="/pages/payment.html" class="sidebar-link"><span class="sidebar-icon">💳</span> Payments</a>
+        <button class="sidebar-link" onclick="showSection('cart')"><span class="sidebar-icon">🛒</span> Cart</button>
+        <div class="sidebar-nav-label sidebar-nav-label-mt">Account</div>
+        <button class="sidebar-link" onclick="showSection('profile')"><span class="sidebar-icon">👤</span> Profile Settings</button>
+        <button class="sidebar-link" onclick="showSection('notifications')"><span class="sidebar-icon">🔔</span> Notifications</button>
+        <button class="sidebar-link" onclick="showSection('export')"><span class="sidebar-icon">📤</span> Export Data</button>
+        <a href="/pages/contact.html" class="sidebar-link"><span class="sidebar-icon">📞</span> Support</a>
+        <a href="/pages/login.html" class="sidebar-link"><span class="sidebar-icon">🚪</span> Logout</a>
+      </aside>
+
+      <main class="dashboard-main">
+        <div class="dash-header">
+          <div class="dash-greeting">Stock &amp; Event Dashboard 📦</div>
+          <div class="dash-date" id="dashDate"></div>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-card"><div class="stat-card-icon">📦</div><div class="stat-card-num" id="totalStockCount">0</div><div class="stat-card-label">Total Stock Items</div></div>
+          <div class="stat-card"><div class="stat-card-icon">🎟️</div><div class="stat-card-num" id="totalTicketsCount">0</div><div class="stat-card-label">Tickets in Stock</div></div>
+          <div class="stat-card"><div class="stat-card-icon">⚠️</div><div class="stat-card-num" id="lowStockCount">0</div><div class="stat-card-label">Low Stock Alerts</div></div>
+          <div class="stat-card"><div class="stat-card-icon">💰</div><div class="stat-card-num" id="totalValueCount">$0</div><div class="stat-card-label">Total Stock Value</div></div>
+        </div>
+
+        <!-- STOCK VIEW -->
+        <div class="dash-section active" id="section-stock">
+          <div class="dash-action-grid">
+            <div class="action-card ac-view" onclick="showSection('stock')"><div class="action-icon">📋</div><div class="action-label">View All Stock</div><div class="action-count" id="actionStockCount">0</div></div>
+            <div class="action-card ac-insert" onclick="showSection('insert')"><div class="action-icon">➕</div><div class="action-label">Insert New Stock</div><div class="action-count">Add</div></div>
+            <div class="action-card ac-update" onclick="showSection('update')"><div class="action-icon">✏️</div><div class="action-label">Update Stock</div><div class="action-count">Edit</div></div>
+            <div class="action-card ac-delete" onclick="showSection('delete')"><div class="action-icon">🗑️</div><div class="action-label">Delete Stock</div><div class="action-count">Remove</div></div>
+          </div>
+
+          <div class="chart-section">
+            <div class="chart-box">
+              <div class="chart-title">📊 Monthly Ticket Sales</div>
+              <div class="bar-chart" id="barChart"></div>
+            </div>
+            <div class="chart-box">
+              <div class="chart-title">🍩 Stock by Category</div>
+              <div class="donut-wrap">
+                <svg class="donut-svg" viewBox="0 0 36 36">
+                  <circle cx="18" cy="18" r="15.9" fill="none" stroke="var(--bg3)" stroke-width="3.8"/>
+                  <circle cx="18" cy="18" r="15.9" fill="none" stroke="#e94560" stroke-width="3.8" stroke-dasharray="40 60" stroke-dashoffset="25" stroke-linecap="round"/>
+                  <circle cx="18" cy="18" r="15.9" fill="none" stroke="#f5a623" stroke-width="3.8" stroke-dasharray="25 75" stroke-dashoffset="-15" stroke-linecap="round"/>
+                  <circle cx="18" cy="18" r="15.9" fill="none" stroke="#2ed573" stroke-width="3.8" stroke-dasharray="20 80" stroke-dashoffset="-40" stroke-linecap="round"/>
+                  <circle cx="18" cy="18" r="15.9" fill="none" stroke="#3498db" stroke-width="3.8" stroke-dasharray="15 85" stroke-dashoffset="-60" stroke-linecap="round"/>
+                </svg>
+                <div class="donut-legend">
+                  <div class="legend-row"><div class="legend-dot dot-red"></div> Music — 40%</div>
+                  <div class="legend-row"><div class="legend-dot dot-orange"></div> Sports — 25%</div>
+                  <div class="legend-row"><div class="legend-dot dot-green"></div> Tech — 20%</div>
+                  <div class="legend-row"><div class="legend-dot dot-blue"></div> Arts — 15%</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-header-row">
+            <div class="panel-title">📦 All Stock Records</div>
+            <button class="btn-book" onclick="showSection('insert')">+ Add New</button>
+          </div>
+          <div class="stock-table-wrap">
+            <table class="stock-table">
+              <thead><tr><th>#</th><th>Event Name</th><th>Category</th><th>Tickets</th><th>Price</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="stockTableBody"></tbody>
+            </table>
+          </div>
+
+          <div class="panel-header-row">
+            <div class="panel-title">🕐 Recent Activity Log</div>
+          </div>
+          <div class="activity-list" id="activityList"></div>
+        </div>
+
+        <!-- INSERT STOCK -->
+        <div class="dash-section" id="section-insert">
+          <div class="dash-panel">
+            <div class="panel-header"><div class="panel-title">➕ Insert New Stock Record</div></div>
+            <div class="dash-panel-body">
+              <div class="form-row">
+                <div class="form-group"><label class="form-label">Event Name</label><input class="form-input" type="text" id="insName" placeholder="e.g. Jazz Night 2025" /></div>
+                <div class="form-group"><label class="form-label">Category</label><select class="form-input" id="insCat"><option>🎵 Music</option><option>💻 Tech</option><option>🏆 Sports</option><option>🎨 Arts</option><option>🍽️ Food</option></select></div>
+              </div>
+              <div class="form-row">
+                <div class="form-group"><label class="form-label">Ticket Price ($)</label><input class="form-input" type="number" id="insPrice" placeholder="89" /></div>
+                <div class="form-group"><label class="form-label">Tickets Available</label><input class="form-input" type="number" id="insQty" placeholder="200" /></div>
+              </div>
+              <div class="form-row">
+                <div class="form-group"><label class="form-label">Event Date</label><input class="form-input" type="date" id="insDate" /></div>
+                <div class="form-group"><label class="form-label">Venue / Location</label><input class="form-input" type="text" id="insVenue" placeholder="e.g. Madison Square Garden" /></div>
+              </div>
+              <div class="form-group"><label class="form-label">Description</label><textarea class="form-input" id="insDesc" rows="3" placeholder="Brief description..."></textarea></div>
+              <button class="btn-book" onclick="insertStock()">➕ &nbsp; Insert Record</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- UPDATE STOCK -->
+        <div class="dash-section" id="section-update">
+          <div class="dash-panel">
+            <div class="panel-header"><div class="panel-title">✏️ Update Stock Record</div></div>
+            <div class="dash-panel-body">
+              <div class="form-group"><label class="form-label">Select Record to Update</label><select class="form-input" id="updSelect" onchange="loadUpdateForm()"></select></div>
+              <div class="form-row">
+                <div class="form-group"><label class="form-label">Event Name</label><input class="form-input" type="text" id="updName" placeholder="Event Name" /></div>
+                <div class="form-group"><label class="form-label">Category</label><select class="form-input" id="updCat"><option>🎵 Music</option><option>💻 Tech</option><option>🏆 Sports</option><option>🎨 Arts</option><option>🍽️ Food</option></select></div>
+              </div>
+              <div class="form-row">
+                <div class="form-group"><label class="form-label">Updated Price ($)</label><input class="form-input" type="number" id="updPrice" placeholder="89" /></div>
+                <div class="form-group"><label class="form-label">Updated Stock Qty</label><input class="form-input" type="number" id="updQty" placeholder="200" /></div>
+              </div>
+              <div class="form-row">
+                <div class="form-group"><label class="form-label">Updated Status</label><select class="form-input" id="updStatus"><option>Active</option><option>Low Stock</option><option>Sold Out</option><option>Cancelled</option></select></div>
+                <div class="form-group"><label class="form-label">Updated Date</label><input class="form-input" type="date" id="updDate" /></div>
+              </div>
+              <button class="btn-book" onclick="updateStock()">✏️ &nbsp; Update Record</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- DELETE STOCK -->
+        <div class="dash-section" id="section-delete">
+          <div class="dash-panel">
+            <div class="panel-header"><div class="panel-title">🗑️ Delete Stock Record</div></div>
+            <div class="dash-panel-body">
+              <div class="form-group"><label class="form-label">Select Record to Delete</label><select class="form-input" id="delSelect"></select></div>
+              <div class="summary-info-box">⚠️ Warning: Deleting a stock record is permanent and cannot be undone.</div>
+              <button class="btn-book" onclick="deleteStock()">🗑️ &nbsp; Confirm Delete</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- REPORTS -->
+        <div class="dash-section" id="section-reports">
+          <div class="report-grid" id="reportsGrid"></div>
+        </div>
+
+        <!-- ANALYTICS -->
+        <div class="dash-section" id="section-analytics">
+          <div class="analytics-grid" id="analyticsGrid"></div>
+          <div class="chart-box">
+            <div class="chart-title">📊 Revenue by Category</div>
+            <div class="bar-chart" id="analyticsChart"></div>
+          </div>
+        </div>
+
+        <!-- MY TICKETS -->
+        <div class="dash-section" id="section-tickets">
+          <div class="panel-header-row">
+            <div class="panel-title">🎟️ My Tickets</div>
+          </div>
+          <div class="my-tickets-grid" id="myTicketsGrid"></div>
+        </div>
+
+        <!-- WISHLIST -->
+        <div class="dash-section" id="section-wishlist">
+          <div class="panel-header-row">
+            <div class="panel-title">❤️ My Wishlist</div>
+          </div>
+          <div class="wishlist-grid" id="wishlistGrid"></div>
+        </div>
+
+        <!-- CALENDAR -->
+        <div class="dash-section" id="section-calendar">
+          <div class="calendar-wrap">
+            <div class="cal-header">
+              <button class="cal-nav" id="calPrev">← Prev</button>
+              <div class="cal-title" id="calTitle"></div>
+              <button class="cal-nav" id="calNext">Next →</button>
+            </div>
+            <div class="cal-grid" id="calGrid"></div>
+            <div class="cal-events-list" id="calEventsList"></div>
+          </div>
+        </div>
+
+        <!-- CART -->
+        <div class="dash-section" id="section-cart">
+          <div class="panel-header-row">
+            <div class="panel-title">🛒 My Cart</div>
+            <button class="btn-book" onclick="clearCart()">🗑️ Clear All</button>
+          </div>
+          <div class="cart-panel" id="cartPanel"></div>
+        </div>
+
+        <!-- PROFILE -->
+        <div class="dash-section" id="section-profile">
+          <div class="profile-card">
+            <div class="profile-avatar-lg" id="profileAvatar">HI</div>
+            <div class="profile-name" id="profileName">Hina Imran</div>
+            <div class="profile-email" id="profileEmail">hina@gmail.com</div>
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">First Name</label><input class="form-input" type="text" id="profFirst" value="Hina" /></div>
+              <div class="form-group"><label class="form-label">Last Name</label><input class="form-input" type="text" id="profLast" value="Imran" /></div>
+            </div>
+            <div class="form-group"><label class="form-label">Email</label><input class="form-input" type="email" id="profEmail" value="hina@gmail.com" /></div>
+            <div class="form-group"><label class="form-label">Phone</label><input class="form-input" type="tel" id="profPhone" placeholder="+1 (555) 000-0000" /></div>
+            <div class="form-group"><label class="form-label">New Password</label><input class="form-input" type="password" id="profPass" placeholder="Leave blank to keep current" /></div>
+            <button class="btn-auth" onclick="saveProfile()">💾 Save Changes</button>
+          </div>
+        </div>
+
+        <!-- NOTIFICATIONS -->
+        <div class="dash-section" id="section-notifications">
+          <div class="panel-header-row">
+            <div class="panel-title">🔔 Notifications</div>
+            <button class="btn-book" onclick="markAllRead()">✅ Mark All Read</button>
+          </div>
+          <div class="notif-panel" id="notifPanel"></div>
+        </div>
+
+        <!-- EXPORT -->
+        <div class="dash-section" id="section-export">
+          <div class="panel-header-row"><div class="panel-title">📤 Export Data</div></div>
+          <div class="export-grid">
+            <div class="export-card" onclick="exportData('csv')"><div class="export-icon">📄</div><div class="export-name">Export CSV</div><div class="export-desc">Download stock data as spreadsheet</div></div>
+            <div class="export-card" onclick="exportData('json')"><div class="export-icon">📋</div><div class="export-name">Export JSON</div><div class="export-desc">Download all data as JSON file</div></div>
+            <div class="export-card" onclick="exportData('pdf')"><div class="export-icon">📕</div><div class="export-name">Export PDF Report</div><div class="export-desc">Download formatted stock report</div></div>
+          </div>
+        </div>
+
+        <!-- QUICK LINKS -->
+        <div class="panel-header-row">
+          <div class="panel-title">⚡ Quick Links</div>
+        </div>
+        <div class="quick-links-grid">
+          <a href="/pages/events.html" class="quick-link-card"><div class="ql-icon">🎫</div><div class="ql-text"><strong>Browse Events</strong><span>Find new events to stock</span></div></a>
+          <a href="/pages/payment.html" class="quick-link-card"><div class="ql-icon">💳</div><div class="ql-text"><strong>Payment Records</strong><span>View all transactions</span></div></a>
+          <a href="/pages/contact.html" class="quick-link-card"><div class="ql-icon">📞</div><div class="ql-text"><strong>Contact Support</strong><span>Get help from our team</span></div></a>
+          <div class="quick-link-card" onclick="showSection('reports')"><div class="ql-icon">📊</div><div class="ql-text"><strong>Full Reports</strong><span>Download stock reports</span></div></div>
+          <a href="/pages/event-detail.html" class="quick-link-card"><div class="ql-icon">🔍</div><div class="ql-text"><strong>Event Detail View</strong><span>Preview event pages</span></div></a>
+          <div class="quick-link-card" onclick="showSection('notifications')"><div class="ql-icon">🔔</div><div class="ql-text"><strong>Notifications</strong><span id="notifCountLabel">0 unread alerts</span></div></div>
+          <div class="quick-link-card" onclick="showSection('export')"><div class="ql-icon">📤</div><div class="ql-text"><strong>Export Data</strong><span>CSV / Excel / PDF</span></div></div>
+          <div class="quick-link-card" onclick="showSection('profile')"><div class="ql-icon">👤</div><div class="ql-text"><strong>Profile Settings</strong><span>Update your account</span></div></div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Edit Modal -->
+  <div class="modal-overlay" id="editModal">
+    <div class="modal-box">
+      <button class="modal-close" onclick="document.getElementById('editModal').classList.remove('open')">✕</button>
+      <div class="modal-title">✏️ Edit Stock Record</div>
+      <input type="hidden" id="editId" />
+      <div class="form-group"><label class="form-label">Event Name</label><input class="form-input" type="text" id="editName" /></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Price ($)</label><input class="form-input" type="number" id="editPrice" /></div>
+        <div class="form-group"><label class="form-label">Qty</label><input class="form-input" type="number" id="editQtyModal" /></div>
+      </div>
+      <div class="form-group"><label class="form-label">Status</label>
+        <select class="form-input" id="editStatus"><option>Active</option><option>Low Stock</option><option>Sold Out</option><option>Cancelled</option></select>
+      </div>
+      <button class="btn-auth" onclick="saveEdit()">💾 Save Changes</button>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-grid">
+      <div class="footer-brand"><div class="nav-logo">Ticket<span>Verse</span></div><p>The world's most trusted event booking platform.</p></div>
+      <div class="footer-col"><h4>Explore</h4><a href="/pages/events.html">All Events</a><a href="/pages/events.html">Concerts</a><a href="/pages/events.html">Sports</a></div>
+      <div class="footer-col"><h4>Company</h4><a href="/pages/about.html">About Us</a><a href="/pages/contact.html">Contact</a><a href="#">Careers</a></div>
+      <div class="footer-col"><h4>Support</h4><a href="#">Help Center</a><a href="#">Refund Policy</a><a href="#">Privacy Policy</a></div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 TicketVerse. All rights reserved.</p>
+      <div class="footer-socials"><a href="#" class="social-icon">🐦</a><a href="#" class="social-icon">📘</a><a href="#" class="social-icon">📸</a><a href="#" class="social-icon">▶️</a></div>
+    </div>
+  </footer>
+
+  <script src="/js/main.js"></script>
+  <script>
+  function getStock() {
+    const def = [
+      { id: 1, name: 'Summer Beats Festival', cat: '🎵 Music', qty: 142, price: 89, date: '2025-06-15', venue: 'Madison Square Garden', status: 'Active' },
+      { id: 2, name: 'Global Tech Summit', cat: '💻 Tech', qty: 58, price: 199, date: '2025-07-02', venue: 'Silicon Valley', status: 'Active' },
+      { id: 3, name: 'Championship Finals', cat: '🏆 Sports', qty: 9, price: 55, date: '2025-07-20', venue: 'National Stadium, Chicago', status: 'Low Stock' },
+      { id: 4, name: 'Modern Art Gala', cat: '🎨 Arts', qty: 0, price: 45, date: '2025-08-05', venue: 'MoMA, New York', status: 'Sold Out' },
+      { id: 5, name: 'Food & Wine Festival', cat: '🍽️ Food', qty: 310, price: 35, date: '2025-08-18', venue: 'Grant Park, Chicago', status: 'Active' },
+      { id: 6, name: 'Neon Nights Concert', cat: '🎵 Music', qty: 77, price: 75, date: '2025-09-03', venue: 'The Fonda Theatre, LA', status: 'Active' }
+    ];
+    return JSON.parse(localStorage.getItem('tv_stock') || JSON.stringify(def));
+  }
+  function saveStock(data) { localStorage.setItem('tv_stock', JSON.stringify(data)); }
+
+  function getActivity() {
+    const def = [
+      { icon: '➕', type: 'green', text: 'New stock inserted: Jazz Night 2025 (50 tickets @ $60)', time: 'Today, 10:42 AM' },
+      { icon: '✏️', type: 'yellow', text: 'Stock updated: Championship Finals — price $50→$55', time: 'Today, 9:15 AM' },
+      { icon: '🎟️', type: 'blue', text: '42 tickets sold: Summer Beats Festival', time: 'Yesterday, 8:00 PM' },
+      { icon: '🗑️', type: 'red', text: 'Record deleted: Old Comedy Night', time: 'Yesterday, 3:30 PM' },
+      { icon: '⚠️', type: 'yellow', text: 'Low stock alert: Championship Finals — 9 tickets left', time: '2 days ago' },
+      { icon: '➕', type: 'green', text: 'New stock: Food & Wine Festival (400 tickets @ $35)', time: '3 days ago' }
+    ];
+    return JSON.parse(localStorage.getItem('tv_activity') || JSON.stringify(def));
+  }
+  function saveActivity(data) { localStorage.setItem('tv_activity', JSON.stringify(data)); }
+
+  function getNotifications() {
+    const def = [
+      { id: 1, text: 'Championship Finals is running low on stock — only 9 tickets left!', time: 'Just now', read: false },
+      { id: 2, text: 'Modern Art Gala is sold out.', time: '1 hour ago', read: false },
+      { id: 3, text: 'Payment confirmed for Summer Beats Festival.', time: '2 hours ago', read: false },
+      { id: 4, text: 'New event added: Jazz Night 2025', time: '5 hours ago', read: true },
+      { id: 5, text: 'Your profile was updated successfully.', time: 'Yesterday', read: true }
+    ];
+    return JSON.parse(localStorage.getItem('tv_notifs') || JSON.stringify(def));
+  }
+  function saveNotifications(data) { localStorage.setItem('tv_notifs', JSON.stringify(data)); }
+
+  function showSection(id) {
+    document.querySelectorAll('.dash-section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+    const sec = document.getElementById('section-' + id);
+    if (sec) sec.classList.add('active');
+    document.querySelectorAll('.sidebar-link').forEach(l => {
+      if (l.getAttribute('onclick') === "showSection('" + id + "')") l.classList.add('active');
+    });
+    if (id === 'stock') renderStockTable();
+    if (id === 'update') populateSelects();
+    if (id === 'delete') populateSelects();
+    if (id === 'tickets') renderTickets();
+    if (id === 'wishlist') renderWishlist();
+    if (id === 'calendar') renderCalendar();
+    if (id === 'cart') renderCart();
+    if (id === 'notifications') renderNotifications();
+    if (id === 'reports') renderReports();
+    if (id === 'analytics') renderAnalytics();
+    if (id === 'profile') loadProfile();
+  }
+
+  function updateStats() {
+    const stock = getStock();
+    const totalQty = stock.reduce((a, b) => a + b.qty, 0);
+    const lowCount = stock.filter(s => s.qty > 0 && s.qty <= 15).length;
+    const totalVal = stock.reduce((a, b) => a + (b.qty * b.price), 0);
+    document.getElementById('totalStockCount').textContent = stock.length;
+    document.getElementById('totalTicketsCount').textContent = totalQty.toLocaleString();
+    document.getElementById('lowStockCount').textContent = lowCount;
+    document.getElementById('totalValueCount').textContent = '$' + Math.round(totalVal / 1000) + 'K';
+    document.getElementById('actionStockCount').textContent = stock.length;
+    const notifs = getNotifications();
+    const unread = notifs.filter(n => !n.read).length;
+    document.getElementById('notifCountLabel').textContent = unread + ' unread alerts';
+  }
+
+  function renderStockTable() {
+    const stock = getStock();
+    const badges = { 'Active': 'badge-confirmed', 'Low Stock': 'badge-pending', 'Sold Out': 'badge-past', 'Cancelled': 'badge-past' };
+    let html = '';
+    stock.forEach((s, i) => {
+      const badge = badges[s.status] || 'badge-past';
+      html += '<tr>' +
+        '<td>' + String(i+1).padStart(3,'0') + '</td>' +
+        '<td>' + s.name + '</td>' +
+        '<td>' + s.cat + '</td>' +
+        '<td>' + s.qty + '</td>' +
+        '<td>$' + s.price + '</td>' +
+        '<td>' + s.date + '</td>' +
+        '<td><span class="ticket-badge ' + badge + '">' + s.status + '</span></td>' +
+        '<td>' +
+          '<button class="tbl-btn tbl-edit" onclick="openEditModal(' + s.id + ')">✏️ Edit</button>' +
+          '<button class="tbl-btn tbl-del" onclick="confirmDelete(' + s.id + ')">🗑️ Del</button>' +
+          '<button class="tbl-btn tbl-cart" onclick="addToCart(' + s.id + ')">🛒 Cart</button>' +
+        '</td></tr>';
+    });
+    document.getElementById('stockTableBody').innerHTML = html;
+    renderActivityLog();
+    updateStats();
+  }
+
+  function renderActivityLog() {
+    const activity = getActivity();
+    const html = activity.slice(0, 8).map(a =>
+      '<div class="activity-item"><div class="act-icon act-' + a.type + '">' + a.icon + '</div><div class="act-info"><div class="act-title">' + a.text + '</div><div class="act-time">' + a.time + '</div></div></div>'
+    ).join('');
+    const list = document.getElementById('activityList');
+    if (list) list.innerHTML = html;
+  }
+
+  function addActivity(icon, type, text) {
+    const activity = getActivity();
+    activity.unshift({ icon, type, text, time: 'Just now' });
+    saveActivity(activity.slice(0, 20));
+  }
+
+  function insertStock() {
+    const name = document.getElementById('insName').value.trim();
+    const cat = document.getElementById('insCat').value;
+    const price = parseFloat(document.getElementById('insPrice').value);
+    const qty = parseInt(document.getElementById('insQty').value);
+    const date = document.getElementById('insDate').value;
+    const venue = document.getElementById('insVenue').value.trim();
+    if (!name || !price || !qty || !date) { showToast('Please fill all required fields.', 'error'); return; }
+    const stock = getStock();
+    const status = qty <= 0 ? 'Sold Out' : qty <= 15 ? 'Low Stock' : 'Active';
+    stock.push({ id: Date.now(), name, cat, qty, price, date, venue, status });
+    saveStock(stock);
+    addActivity('➕', 'green', 'New stock inserted: ' + name + ' (' + qty + ' tickets @ $' + price + ')');
+    document.getElementById('insName').value = '';
+    document.getElementById('insPrice').value = '';
+    document.getElementById('insQty').value = '';
+    document.getElementById('insDate').value = '';
+    document.getElementById('insVenue').value = '';
+    document.getElementById('insDesc').value = '';
+    showToast('✅ Stock record inserted: ' + name, 'success');
+    updateStats();
+    showSection('stock');
+  }
+
+  function populateSelects() {
+    const stock = getStock();
+    const opts = stock.map(s => '<option value="' + s.id + '">' + s.name + '</option>').join('');
+    const updSel = document.getElementById('updSelect');
+    const delSel = document.getElementById('delSelect');
+    if (updSel) { updSel.innerHTML = opts; loadUpdateForm(); }
+    if (delSel) { delSel.innerHTML = opts; }
+  }
+
+  function loadUpdateForm() {
+    const stock = getStock();
+    const id = parseInt(document.getElementById('updSelect').value);
+    const rec = stock.find(s => s.id === id);
+    if (!rec) return;
+    document.getElementById('updName').value = rec.name;
+    document.getElementById('updPrice').value = rec.price;
+    document.getElementById('updQty').value = rec.qty;
+    document.getElementById('updStatus').value = rec.status;
+    document.getElementById('updDate').value = rec.date;
+    const updCat = document.getElementById('updCat');
+    for (let o of updCat.options) { if (o.value === rec.cat) { o.selected = true; break; } }
+  }
+
+  function updateStock() {
+    const stock = getStock();
+    const id = parseInt(document.getElementById('updSelect').value);
+    const idx = stock.findIndex(s => s.id === id);
+    if (idx === -1) return;
+    const oldName = stock[idx].name;
+    stock[idx].name = document.getElementById('updName').value.trim() || stock[idx].name;
+    stock[idx].cat = document.getElementById('updCat').value;
+    stock[idx].price = parseFloat(document.getElementById('updPrice').value) || stock[idx].price;
+    stock[idx].qty = parseInt(document.getElementById('updQty').value) || 0;
+    stock[idx].status = document.getElementById('updStatus').value;
+    stock[idx].date = document.getElementById('updDate').value || stock[idx].date;
+    saveStock(stock);
+    addActivity('✏️', 'yellow', 'Stock updated: ' + oldName);
+    showToast('✅ Stock record updated!', 'success');
+    updateStats();
+    showSection('stock');
+  }
+
+  function deleteStock() {
+    const id = parseInt(document.getElementById('delSelect').value);
+    const stock = getStock();
+    const rec = stock.find(s => s.id === id);
+    if (!rec) return;
+    saveStock(stock.filter(s => s.id !== id));
+    addActivity('🗑️', 'red', 'Record deleted: ' + rec.name);
+    showToast('🗑️ Record deleted: ' + rec.name, 'error');
+    updateStats();
+    showSection('stock');
+  }
+
+  function confirmDelete(id) {
+    const stock = getStock();
+    const rec = stock.find(s => s.id === id);
+    if (!rec) return;
+    if (confirm('Delete "' + rec.name + '"? This cannot be undone.')) {
+      saveStock(stock.filter(s => s.id !== id));
+      addActivity('🗑️', 'red', 'Record deleted: ' + rec.name);
+      showToast('🗑️ Deleted: ' + rec.name, 'error');
+      renderStockTable();
+    }
+  }
+
+  function openEditModal(id) {
+    const stock = getStock();
+    const rec = stock.find(s => s.id === id);
+    if (!rec) return;
+    document.getElementById('editId').value = rec.id;
+    document.getElementById('editName').value = rec.name;
+    document.getElementById('editPrice').value = rec.price;
+    document.getElementById('editQtyModal').value = rec.qty;
+    document.getElementById('editStatus').value = rec.status;
+    document.getElementById('editModal').classList.add('open');
+  }
+
+  function saveEdit() {
+    const id = parseInt(document.getElementById('editId').value);
+    const stock = getStock();
+    const idx = stock.findIndex(s => s.id === id);
+    if (idx === -1) return;
+    stock[idx].name = document.getElementById('editName').value.trim();
+    stock[idx].price = parseFloat(document.getElementById('editPrice').value);
+    stock[idx].qty = parseInt(document.getElementById('editQtyModal').value);
+    stock[idx].status = document.getElementById('editStatus').value;
+    saveStock(stock);
+    addActivity('✏️', 'yellow', 'Stock updated via modal: ' + stock[idx].name);
+    document.getElementById('editModal').classList.remove('open');
+    showToast('✅ Record updated!', 'success');
+    renderStockTable();
+  }
+
+  function addToCart(id) {
+    const stock = getStock();
+    const rec = stock.find(s => s.id === id);
+    if (!rec) return;
+    if (rec.qty <= 0) { showToast('No tickets available for ' + rec.name, 'error'); return; }
+    const cart = JSON.parse(localStorage.getItem('tv_cart') || '[]');
+    const exists = cart.find(c => c.stockId === id);
+    if (exists) { exists.qty += 1; }
+    else { cart.push({ cartId: Date.now(), stockId: id, event: rec.name, price: rec.price, qty: 1, cat: rec.cat }); }
+    localStorage.setItem('tv_cart', JSON.stringify(cart));
+    addActivity('🛒', 'purple', 'Added to cart: ' + rec.name);
+    showToast('🛒 Added to cart: ' + rec.name, 'success');
+  }
+
+  function renderCart() {
+    const cart = JSON.parse(localStorage.getItem('tv_cart') || '[]');
+    const panel = document.getElementById('cartPanel');
+    if (!panel) return;
+    if (cart.length === 0) {
+      panel.innerHTML = '<div class="cart-empty">🛒 Your cart is empty. <a href="/pages/events.html" class="cart-link">Browse Events</a></div>';
+      return;
+    }
+    let total = 0;
+    let html = '';
+    cart.forEach(item => {
+      const sub = item.price * item.qty;
+      total += sub;
+      html += '<div class="cart-item">' +
+        '<div class="cart-item-info"><div class="cart-item-name">' + item.cat + ' ' + item.event + '</div><div class="cart-item-meta">Qty: ' + item.qty + ' × $' + item.price + '</div></div>' +
+        '<span class="cart-item-price">$' + sub.toFixed(2) + '</span>' +
+        '<button class="cart-item-remove" onclick="removeFromCart(' + item.cartId + ')">Remove</button>' +
+        '</div>';
+    });
+    html += '<div class="cart-footer"><div class="cart-total">Total: $' + total.toFixed(2) + '</div><button class="cart-checkout" onclick="checkoutCart()">🔒 Checkout</button></div>';
+    panel.innerHTML = html;
+  }
+
+  function removeFromCart(cartId) {
+    let cart = JSON.parse(localStorage.getItem('tv_cart') || '[]');
+    cart = cart.filter(c => c.cartId !== cartId);
+    localStorage.setItem('tv_cart', JSON.stringify(cart));
+    showToast('Item removed from cart.', 'error');
+    renderCart();
+  }
+
+  function clearCart() {
+    localStorage.removeItem('tv_cart');
+    showToast('Cart cleared.', 'error');
+    renderCart();
+  }
+
+  function checkoutCart() {
+    const cart = JSON.parse(localStorage.getItem('tv_cart') || '[]');
+    if (cart.length === 0) { showToast('Cart is empty!', 'error'); return; }
+    localStorage.removeItem('tv_cart');
+    addActivity('💳', 'blue', 'Cart checkout completed — ' + cart.length + ' item(s)');
+    showToast('🎉 Checkout successful! Redirecting to payment...', 'success');
+    setTimeout(() => window.location.href = '/pages/payment.html', 1800);
+  }
+
+  function renderTickets() {
+    const tickets = JSON.parse(localStorage.getItem('tv_tickets') || '[]');
+    const grid = document.getElementById('myTicketsGrid');
+    if (!grid) return;
+    if (tickets.length === 0) {
+      grid.innerHTML = '<div class="cart-empty">🎟️ No tickets yet. <a href="/pages/events.html" class="cart-link">Book an event!</a></div>';
+      return;
+    }
+    const badges = { confirmed: 'badge-confirmed', pending: 'badge-pending', past: 'badge-past' };
+    grid.innerHTML = tickets.map(t =>
+      '<div class="my-ticket-card">' +
+      '<div class="my-ticket-name">' + t.name + '</div>' +
+      '<div class="my-ticket-meta">📅 ' + t.date + '</div>' +
+      '<div class="my-ticket-meta">📍 ' + t.venue + '</div>' +
+      '<div class="my-ticket-footer"><span class="ticket-badge ' + (badges[t.status] || 'badge-confirmed') + '">' + t.type + '</span><span class="card-price">$' + t.price + '</span></div>' +
+      '</div>'
+    ).join('');
+  }
+
+  function renderWishlist() {
+    const wishlist = JSON.parse(localStorage.getItem('tv_wishlist') || '[]');
+    const grid = document.getElementById('wishlistGrid');
+    if (!grid) return;
+    if (wishlist.length === 0) {
+      grid.innerHTML = '<div class="cart-empty">❤️ No wishlist items. <a href="/pages/events.html" class="cart-link">Browse events!</a></div>';
+      return;
+    }
+    grid.innerHTML = wishlist.map(w =>
+      '<div class="wishlist-card">' +
+      '<div class="wishlist-img">' + (w.icon || '🎫') + '</div>' +
+      '<div class="wishlist-body">' +
+      '<div class="wishlist-name">' + w.name + '</div>' +
+      '<div class="wishlist-meta">📅 ' + w.date + ' · 📍 ' + w.venue + '</div>' +
+      '<div class="wishlist-meta card-price">$' + w.price + '</div>' +
+      '<div class="wishlist-footer">' +
+      '<button class="btn-wish-book" onclick="window.location.href=\'/pages/payment.html\'">Book Now</button>' +
+      '<button class="btn-wish-remove" onclick="removeWishlist(' + w.id + ')">✕ Remove</button>' +
+      '</div></div></div>'
+    ).join('');
+  }
+
+  function removeWishlist(id) {
+    let wishlist = JSON.parse(localStorage.getItem('tv_wishlist') || '[]');
+    wishlist = wishlist.filter(w => w.id !== id);
+    localStorage.setItem('tv_wishlist', JSON.stringify(wishlist));
+    showToast('Removed from wishlist.', 'error');
+    renderWishlist();
+  }
+
+  let calDate = new Date();
+  function renderCalendar() {
+    const year = calDate.getFullYear();
+    const month = calDate.getMonth();
+    const today = new Date();
+    const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    const dayNames = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    document.getElementById('calTitle').textContent = monthNames[month] + ' ' + year;
+    const grid = document.getElementById('calGrid');
+    let html = dayNames.map(d => '<div class="cal-day-name">' + d + '</div>').join('');
+    const first = new Date(year, month, 1).getDay();
+    const days = new Date(year, month + 1, 0).getDate();
+    const prevDays = new Date(year, month, 0).getDate();
+    const eventDays = [15, 2, 20, 5, 18, 3];
+    for (let i = 0; i < first; i++) {
+      html += '<div class="cal-day other-month">' + (prevDays - first + 1 + i) + '</div>';
+    }
+    for (let d = 1; d <= days; d++) {
+      let cls = 'cal-day';
+      if (d === today.getDate() && month === today.getMonth() && year === today.getFullYear()) cls += ' today';
+      else if (eventDays.includes(d)) cls += ' has-event';
+      html += '<div class="' + cls + '">' + d + '</div>';
+    }
+    const total = first + days;
+    const remaining = total % 7 === 0 ? 0 : 7 - (total % 7);
+    for (let i = 1; i <= remaining; i++) html += '<div class="cal-day other-month">' + i + '</div>';
+    grid.innerHTML = html;
+    document.getElementById('calEventsList').innerHTML =
+      '<div class="cal-event-item"><div class="cal-event-dot"></div><div><div class="cal-event-name">Summer Beats Festival</div><div class="cal-event-date">June 15, 2025 · Madison Square Garden</div></div></div>' +
+      '<div class="cal-event-item"><div class="cal-event-dot"></div><div><div class="cal-event-name">Global Tech Summit</div><div class="cal-event-date">July 2, 2025 · Silicon Valley</div></div></div>' +
+      '<div class="cal-event-item"><div class="cal-event-dot"></div><div><div class="cal-event-name">Championship Finals</div><div class="cal-event-date">July 20, 2025 · National Stadium</div></div></div>';
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('calPrev').addEventListener('click', () => { calDate.setMonth(calDate.getMonth() - 1); renderCalendar(); });
+    document.getElementById('calNext').addEventListener('click', () => { calDate.setMonth(calDate.getMonth() + 1); renderCalendar(); });
+  });
+
+  function renderNotifications() {
+    const notifs = getNotifications();
+    const panel = document.getElementById('notifPanel');
+    if (!panel) return;
+    panel.innerHTML = notifs.map(n =>
+      '<div class="notif-item ' + (n.read ? '' : 'unread') + '">' +
+      '<div class="notif-dot ' + (n.read ? 'notif-dot-read' : '') + '"></div>' +
+      '<div class="act-info"><div class="notif-text">' + n.text + '</div><div class="notif-time">' + n.time + '</div></div>' +
+      (n.read ? '' : '<button class="notif-mark" onclick="markRead(' + n.id + ')">Mark read</button>') +
+      '</div>'
+    ).join('');
+    const unread = notifs.filter(n => !n.read).length;
+    document.getElementById('notifCountLabel').textContent = unread + ' unread alerts';
+  }
+
+  function markRead(id) {
+    const notifs = getNotifications();
+    const n = notifs.find(n => n.id === id);
+    if (n) n.read = true;
+    saveNotifications(notifs);
+    renderNotifications();
+  }
+
+  function markAllRead() {
+    const notifs = getNotifications();
+    notifs.forEach(n => n.read = true);
+    saveNotifications(notifs);
+    renderNotifications();
+    showToast('All notifications marked as read.', 'success');
+  }
+
+  function loadProfile() {
+    const user = JSON.parse(localStorage.getItem('tv_user') || '{}');
+    const first = user.first || 'Hina';
+    const last = user.last || 'Imran';
+    const email = user.email || 'hina@gmail.com';
+    document.getElementById('profFirst').value = first;
+    document.getElementById('profLast').value = last;
+    document.getElementById('profEmail').value = email;
+    document.getElementById('profileName').textContent = first + ' ' + last;
+    document.getElementById('profileEmail').textContent = email;
+    const firstChar = first ? first[0] : 'H';
+    const lastChar = last ? last[0] : 'I';
+    document.getElementById('profileAvatar').textContent = (firstChar + lastChar).toUpperCase();
+  }
+
+  function saveProfile() {
+    const first = document.getElementById('profFirst').value.trim();
+    const last = document.getElementById('profLast').value.trim();
+    const email = document.getElementById('profEmail').value.trim();
+    const pass = document.getElementById('profPass').value;
+    if (!first || !last || !email) { showToast('Please fill all required fields.', 'error'); return; }
+    const user = { first, last, email };
+    if (pass) user.password = pass;
+    localStorage.setItem('tv_user', JSON.stringify(user));
+    document.getElementById('profileName').textContent = first + ' ' + last;
+    document.getElementById('profileEmail').textContent = email;
+    const firstChar = first[0];
+    const lastChar = last[0];
+    document.getElementById('profileAvatar').textContent = (firstChar + lastChar).toUpperCase();
+    document.getElementById('sidebarName').textContent = first + ' ' + last;
+    document.getElementById('sidebarEmail').textContent = email;
+    document.getElementById('sidebarAvatar').textContent = (firstChar + lastChar).toUpperCase();
+    showToast('✅ Profile updated successfully!', 'success');
+  }
+
+  function renderReports() {
+    const stock = getStock();
+    const grid = document.getElementById('reportsGrid');
+    if (!grid) return;
+    const total = stock.reduce((a,b) => a + b.qty, 0);
+    const value = stock.reduce((a,b) => a + (b.qty * b.price), 0);
+    const active = stock.filter(s => s.status === 'Active').length;
+    const sold = stock.filter(s => s.status === 'Sold Out').length;
+    grid.innerHTML =
+      '<div class="report-card"><div class="report-title">📦 Stock Summary</div>' +
+      stock.map(s => '<div class="report-row"><span>' + s.name + '</span><strong>' + s.qty + ' tickets</strong></div>').join('') + '</div>' +
+      '<div class="report-card"><div class="report-title">💰 Financial Summary</div>' +
+      '<div class="report-row"><span>Total Stock Value</span><strong>$' + value.toLocaleString() + '</strong></div>' +
+      '<div class="report-row"><span>Total Tickets</span><strong>' + total + '</strong></div>' +
+      '<div class="report-row"><span>Active Events</span><strong>' + active + '</strong></div>' +
+      '<div class="report-row"><span>Sold Out Events</span><strong>' + sold + '</strong></div>' +
+      '</div>';
+  }
+
+  function getBarClass(pct) {
+    if (pct > 80) return 'bar bar-high';
+    if (pct > 50) return 'bar bar-mid';
+    return 'bar bar-low';
+  }
+
+  function renderAnalytics() {
+    const stock = getStock();
+    const grid = document.getElementById('analyticsGrid');
+    const chart = document.getElementById('analyticsChart');
+    if (!grid || !chart) return;
+    const total = stock.reduce((a,b) => a + b.qty, 0);
+    const value = stock.reduce((a,b) => a + (b.qty * b.price), 0);
+    const low = stock.filter(s => s.qty > 0 && s.qty <= 15).length;
+    grid.innerHTML =
+      '<div class="analytic-card"><div class="analytic-num">' + total + '</div><div class="analytic-label">Total Tickets Available</div><div class="analytic-trend trend-up">↑ 12% this month</div></div>' +
+      '<div class="analytic-card"><div class="analytic-num">$' + Math.round(value/1000) + 'K</div><div class="analytic-label">Total Stock Value</div><div class="analytic-trend trend-up">↑ 8% from last month</div></div>' +
+      '<div class="analytic-card"><div class="analytic-num">' + low + '</div><div class="analytic-label">Low Stock Alerts</div><div class="analytic-trend trend-down">↑ Need restock</div></div>';
+    const cats = {};
+    stock.forEach(s => { cats[s.cat] = (cats[s.cat] || 0) + (s.qty * s.price); });
+    const max = Math.max(...Object.values(cats));
+    const barItems = document.createElement('div');
+    barItems.className = 'bar-chart';
+    Object.entries(cats).forEach(([k, v]) => {
+      const pct = Math.round((v / max) * 100);
+      const wrap = document.createElement('div');
+      wrap.className = 'bar-wrap';
+      const valEl = document.createElement('div');
+      valEl.className = 'bar-val';
+      valEl.textContent = '$' + Math.round(v/1000) + 'K';
+      const barEl = document.createElement('div');
+      barEl.className = getBarClass(pct);
+      barEl.style.setProperty('--bar-height', pct + '%');
+      const labelEl = document.createElement('div');
+      labelEl.className = 'bar-label';
+      labelEl.textContent = k.replace(/[^\w\s]/g,'').trim().slice(0,4);
+      wrap.appendChild(valEl);
+      wrap.appendChild(barEl);
+      wrap.appendChild(labelEl);
+      barItems.appendChild(wrap);
+    });
+    chart.innerHTML = '';
+    chart.appendChild(barItems);
+  }
+
+  function exportData(type) {
+    const stock = getStock();
+    if (type === 'csv') {
+      let csv = 'ID,Name,Category,Qty,Price,Date,Status\n';
+      stock.forEach((s,i) => { csv += (i+1) + ',' + s.name + ',' + s.cat + ',' + s.qty + ',' + s.price + ',' + s.date + ',' + s.status + '\n'; });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'ticketverse_stock.csv'; a.click();
+      showToast('📄 CSV exported successfully!', 'success');
+    } else if (type === 'json') {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(stock, null, 2)], { type: 'application/json' })); a.download = 'ticketverse_stock.json'; a.click();
+      showToast('📋 JSON exported successfully!', 'success');
+    } else if (type === 'pdf') {
+      let content = 'TicketVerse Stock Report\n\n';
+      stock.forEach((s,i) => { content += (i+1) + '. ' + s.name + ' | ' + s.cat + ' | Qty: ' + s.qty + ' | $' + s.price + ' | ' + s.status + '\n'; });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([content], { type: 'text/plain' })); a.download = 'ticketverse_report.txt'; a.click();
+      showToast('📕 Report exported successfully!', 'success');
+    }
+  }
+
+  function renderBarChart() {
+    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const values = [120,180,95,220,310,280,390,175,260,340,290,410];
+    const max = Math.max(...values);
+    const chart = document.getElementById('barChart');
+    if (!chart) return;
+    chart.innerHTML = '';
+    months.forEach((m, i) => {
+      const pct = Math.round((values[i] / max) * 100);
+      const wrap = document.createElement('div');
+      wrap.className = 'bar-wrap';
+      const valEl = document.createElement('div');
+      valEl.className = 'bar-val';
+      valEl.textContent = values[i];
+      const barEl = document.createElement('div');
+      barEl.className = getBarClass(pct);
+      barEl.style.setProperty('--bar-height', pct + '%');
+      const labelEl = document.createElement('div');
+      labelEl.className = 'bar-label';
+      labelEl.textContent = m;
+      wrap.appendChild(valEl);
+      wrap.appendChild(barEl);
+      wrap.appendChild(labelEl);
+      chart.appendChild(wrap);
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const now = new Date();
+    const dateEl = document.getElementById('dashDate');
+    if (dateEl) dateEl.textContent = now.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+    const user = JSON.parse(localStorage.getItem('tv_user') || '{}');
+    const first = user.first || 'Hina';
+    const last = user.last || 'Imran';
+    const email = user.email || 'hina@gmail.com';
+    const firstChar = first ? first[0] : 'H';
+    const lastChar = last ? last[0] : 'I';
+
+    document.getElementById('sidebarName').textContent = first + ' ' + last;
+    document.getElementById('sidebarEmail').textContent = email;
+    document.getElementById('sidebarAvatar').textContent = (firstChar + lastChar).toUpperCase();
+
+    renderStockTable();
+    renderBarChart();
+    updateStats();
+  });
+  </script>
+</body>
+</html>
